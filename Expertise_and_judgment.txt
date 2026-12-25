@@ -1,8 +1,9 @@
-This task required several years of CI/CD and application engineering experience because it involved weighing workflow speed against test coverage, diagnosing a cross-runner dependency failure, and evaluating incomplete benchmark evidence without overstating a winner.
+This task required several years of CI/CD and application engineering experience because it involved weighing workflow speed against test coverage, diagnosing a cross-runner dependency failure, and interpreting single-run results without overstating a performance winner.
 
 Judgment calls:
-1. Kept the sequential workflow as default: the available baseline run completed in 164 seconds, while Candidate A took 236 seconds and Candidate B took 182 seconds; one run per candidate is not enough to claim a stable winner.
-2. Removed Candidate C's node_modules artifact handoff after two E2E failures showed Next.js could not resolve an internal module. Independent lockfile installs avoid transferring a potentially corrupted dependency tree.
-3. Kept the Candidate B selection map as candidate configuration, not as the active default, because false-negative mapping risk and repeated-run performance remain unverified.
-4. Treated the 177-second five-run historical median separately from the single 164-second current baseline run, rather than mixing unlike samples to claim a 20% improvement.
-5. Replaced CI-only values and employer-specific host references in the submission copy, while preserving the original working project and its test behavior.
+1. Kept the sequential workflow as default. Candidate C's 135-second run was the fastest latest observation, but it is a single run without resource measurements; it does not establish a stable improvement.
+2. Removed Candidate C's node_modules artifact handoff after two E2E failures showed Next.js could not resolve an internal module. The revised independent-install workflow passed its first validation.
+3. Kept Candidate B as candidate configuration: its 149-second run succeeded, but every test suite and the build ran, so it did not demonstrate selective savings.
+4. Compared the latest runs on commit a5cfada cautiously: the baseline and Candidate B overlapped, and Candidate C overlapped the baseline. Matching commits alone do not make these controlled benchmarks.
+5. Treated the 177-second historical five-run median separately from the latest 232-second baseline observation and the single candidate runs; no five-run candidate median exists.
+6. Replaced CI-only values and employer-specific host references in submission copies, while preserving the source project and its test behavior.

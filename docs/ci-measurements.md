@@ -20,4 +20,12 @@ These individual GitHub Actions runs are not a five-run candidate comparison. Th
 | Candidate B repeat | [51771201534](https://github.com/ernestonkunzimana/Test_Case_Mgt/actions/runs/51771201534) | `f8db389` | 226s | per-job only | per-job only | success; different commit |
 | Candidate C repeat (node_modules artifact) | [51771943271](https://github.com/ernestonkunzimana/Test_Case_Mgt/actions/runs/51771943271) | `59fcd2a` | 422s | not captured | not captured | E2E failed |
 
-Candidate B's per-job maximums are reported rather than summed across separate runners. Candidate C failed because the E2E runner could not resolve Next.js `instrument-module-getter` after downloading the `node_modules` artifact. Its revised independent-install workflow has not yet been measured.
+Latest validation on commit `a5cfada`:
+
+| Workflow | Run | Wall time | Peak RAM | Peak disk delta | Result |
+| :-- | --: | --: | --: | --: | :-- |
+| Sequential baseline | [51778491587](https://github.com/ernestonkunzimana/Test_Case_Mgt/actions/runs/51778491587) | 232s | 3608 MB | 2734 MB | success |
+| Candidate B | [51778491577](https://github.com/ernestonkunzimana/Test_Case_Mgt/actions/runs/51778491577) | 149s | max per-job 3790 MB | max per-job 2461 MB | success; all test suites and build ran |
+| Revised Candidate C | [51778713165](https://github.com/ernestonkunzimana/Test_Case_Mgt/actions/runs/51778713165) | 135s | not sampled | not sampled | success |
+
+Candidate C's independent-install workflow now passes once, resolving the earlier E2E dependency-transfer failure. The latest observations share a commit but are not controlled repeated trials: the baseline and Candidate B overlapped, and Candidate C overlapped the baseline. Candidate B ran unit, integration, E2E, and build, so selective test savings were not demonstrated. Candidate C's single 135-second observation is below the historical 141.6-second 20% target, but no five-run median or resource comparison exists. Keep the sequential workflow as default pending comparable repeats.

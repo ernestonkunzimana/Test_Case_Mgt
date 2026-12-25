@@ -1,4 +1,4 @@
-Baseline runner timing log (before changes)
+Baseline and candidate runner timing evidence
 
 Historical baseline (five successful runs):
 Durations: 177s, 188s, 149s, 194s, 143s
@@ -25,3 +25,9 @@ Historical source run IDs:
 49104578732
 49104568887
 49104558866
+
+Latest validation on the same commit (a5cfada):
+Sequential baseline, run 51778491587: 232s, success, 3608 MB peak RAM, 2734 MB disk growth.
+Candidate B, run 51778491577: 149s, success; unit, integration, E2E, and build all ran. Maximum per-job resource use: 3790 MB RAM and 2461 MB disk growth.
+Revised Candidate C, run 51778713165: 135s, success; resource sampling was not configured.
+The baseline and Candidate B runs overlapped; Candidate C also overlapped the baseline. These are single observations, not controlled repeated benchmarks. Candidate C's 135s is below the 141.6s threshold once, but no stable median or resource comparison is established. Keep the sequential workflow as default pending comparable repeats.

@@ -12,7 +12,7 @@ The repository's existing five-run baseline has durations of 177, 188, 149, 194,
 - **B — changed-test selection:** map changed paths to unit, integration, and E2E jobs, with full-suite fallbacks for workflow/configuration and unmapped changes.
 - **C — independent split jobs:** run static/unit, integration, and Playwright E2E jobs independently with cached clean installs; run the production build only after all three pass.
 
-Candidate C previously transferred `node_modules` between jobs. The E2E runner repeatedly failed to resolve a Next.js internal module (`instrument-module-getter`), so the dependency artifact was removed. Each job now runs `npm ci` from the lockfile; the new version still needs a fresh Actions run.
+Candidate C previously transferred `node_modules` between jobs. The E2E runner repeatedly failed to resolve a Next.js internal module (`instrument-module-getter`), so the dependency artifact was removed. Each job now runs `npm ci` from the lockfile; the revised workflow passed its first Actions validation.
 
 ## Available Actions evidence
 
@@ -28,9 +28,21 @@ These are individual observations, not a controlled five-run comparison:
 
 Candidate B also completed successfully in 226 seconds on a different commit, so it is not directly comparable to the baseline and first candidate runs. The existing five-run baseline median remains the most reliable comparison set; none of the alternatives has five comparable runs. These observations do not establish the 20% improvement or zero-flake targets.
 
+### Latest same-commit validation
+
+The following workflows all passed on commit `a5cfada`:
+
+| Workflow | Run | Wall time | Result | Peak RAM / disk growth |
+|---|---:|---:|---|---:|
+| Sequential baseline | [51778491587](https://github.com/ernestonkunzimana/Test_Case_Mgt/actions/runs/51778491587) | 232s | Success | 3,608 / 2,734 MB |
+| Candidate B | [51778491577](https://github.com/ernestonkunzimana/Test_Case_Mgt/actions/runs/51778491577) | 149s | Success; all suites and build ran | Max per-job: 3,790 / 2,461 MB |
+| Revised Candidate C | [51778713165](https://github.com/ernestonkunzimana/Test_Case_Mgt/actions/runs/51778713165) | 135s | Success | Not sampled |
+
+These are single observations, not repeated benchmarks. Candidate B ran all three test suites, so this run does not demonstrate savings from selective execution. The baseline and B runs overlapped; Candidate C also overlapped the baseline. Candidate C's 135-second run is below the 141.6-second historical target as a single observation, but its workflow has no resource sample and no comparable repeats.
+
 ## Decision
 
-Keep the sequential workflow as the production default for now. Candidate A and the observed Candidate B runs were slower than the 164-second baseline run, and the original Candidate C failed. The revised Candidate C removes the failing dependency handoff, but must pass and be benchmarked before it can be considered for promotion.
+Keep the sequential workflow as the production default for now. The revised Candidate C has passed once and is the fastest latest observation, but one run—without resource measurements—is not enough to promote it. Candidate B also passed once on the same commit, but ran every suite. Collect at least five comparable runs per candidate before making a promotion decision.
 
 Do not describe Candidate B as a measured winner. Its path mapper remains a candidate and must be tested for false negatives, including workflow, lockfile, shared-helper, and unmapped-path changes. Record at least five comparable runs per candidate before selecting an optimized default.
 

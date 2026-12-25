@@ -5,12 +5,12 @@
     "historical_median_peak_ram_mb": 3275,
     "historical_median_disk_growth_mb": 2754,
     "recent_run": {
-      "id": 51764263350,
-      "commit": "59fcd2a",
-      "duration_seconds": 164,
+      "id": 51778491587,
+      "commit": "a5cfada",
+      "duration_seconds": 232,
       "result": "success",
-      "peak_ram_mb": 3680,
-      "disk_growth_mb": 2730
+      "peak_ram_mb": 3608,
+      "disk_growth_mb": 2734
     }
   },
   "candidates": {
@@ -35,6 +35,15 @@
         "duration_seconds": 226,
         "result": "success",
         "comparable": false
+      },
+      "latest_run": {
+        "run_id": 51778491577,
+        "commit": "a5cfada",
+        "duration_seconds": 149,
+        "result": "success",
+        "all_test_suites_ran": true,
+        "max_per_job_peak_ram_mb": 3790,
+        "max_per_job_disk_growth_mb": 2461
       }
     },
     "C": {
@@ -52,8 +61,15 @@
           "result": "e2e_failed"
         }
       ],
+      "revised_run": {
+        "run_id": 51778713165,
+        "commit": "a5cfada",
+        "duration_seconds": 135,
+        "result": "success",
+        "resource_metrics": null
+      },
       "failure": "Next.js instrument-module-getter could not be resolved in the E2E runner after the node_modules artifact download.",
-      "revised_workflow": "Independent lockfile installs with npm cache; pending Actions validation."
+      "revised_workflow": "Independent lockfile installs with npm cache; passed first Actions validation."
     }
   },
   "comparison": {
@@ -62,6 +78,8 @@
     "zero_flake_target_verified": false,
     "promoted_candidate": null,
     "production_default": "sequential baseline",
-    "reason": "Available candidate observations are limited; A and B did not beat the recent baseline run, and original C failed."
+    "latest_same_commit_runs": ["51778491587", "51778491577", "51778713165"],
+    "controlled_comparison": false,
+    "reason": "Revised C passed once at 135 seconds, but has no resource sample or comparable repeats; B ran all suites and the observed runs overlapped. No candidate has a reliable five-run performance or resource comparison."
   }
 }

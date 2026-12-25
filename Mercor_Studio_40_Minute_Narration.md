@@ -1,6 +1,6 @@
 # Mercor Studio 40-Minute Rerecording Guide
 
-This guide is for a **new recording** using the current Test Case Management project. Update the Studio task idea and Metadata before recording: the old approved idea describes a different Jest/PostgreSQL project and a baseline over ten minutes. This project is Node.js/MongoDB, its historical baseline median is 177 seconds, and one current baseline run took 164 seconds. Do not reuse the old recording or claim a result that the screen does not show.
+This guide is for a **new recording** using the current Test Case Management project. Get the task idea revised and approved before recording: the previous Goal's over-ten-minute baseline does not match this Node.js/MongoDB project, whose historical baseline median is 177 seconds. A recent baseline run took 232 seconds. The old Goal cannot be changed after the recording. Do not reuse that recording or claim a result that the screen does not show.
 
 Use TaskRecorder 2.5.0 or newer. Keep the Accessibility Inspector window closed, keep application windows visible, use menu commands instead of extra shortcuts, pause about one second after clicks, narrate what/where/why, and finish the epilogue before opening TaskRecorder to stop.
 
@@ -10,7 +10,7 @@ Show the short goal note beside the TaskRecorder window for a moment. Then begin
 
 "This task is about CI reliability and feedback time in a real Node.js and MongoDB application. I am starting from the existing project files, not from a finished CI redesign. The current default workflow runs lint, type checking, unit tests, integration tests, Playwright E2E, and a production build sequentially."
 
-"My deliverable is a clean project package with the starting files, three candidate workflows, baseline and candidate evidence, and a final architecture decision. My plan is to inspect the project and baseline first, compare the existing candidate approaches using the actual Actions runs, fix the specific dependency-transfer failure in Candidate C, run focused validation, and then package the result."
+"My deliverable is a clean project package with the starting files, three candidate workflows, baseline and candidate evidence, and a final architecture decision. I will inspect the actual project and runs, reproduce and fix Candidate C's dependency-transfer failure from the supplied starting workflow, validate it in Actions, and package the result. I will recommend promotion only if the evidence is repeatable; otherwise I will keep the sequential default."
 
 "I will not claim that an optimization won unless the measurements support it. The historical baseline median is 177 seconds, so a 20 percent reduction would need a comparable median of about 142 seconds or less. Right now, there are only individual candidate runs, not five comparable runs per candidate."
 
@@ -32,6 +32,8 @@ In the project explorer, open the delivered input folders. Pause after each clic
 
 "I am also loading input 8, the existing Candidate B path map, input 9, the path-mapping script, and inputs 10 through 12, the original candidate workflow files. These are prior project work, so I am identifying them as starting material rather than claiming that I created them during this recording."
 
+"The previous recording typed a reference to a run-ci-stages composite action, but that action is not in this submitted project or its numbered inputs. I will use only files that are actually present. If a helper is needed, I will include its source as a numbered input and show it accurately."
+
 "Inputs 13 and 14 are the earlier architecture notes and measurement table. I will compare them with the current Actions evidence and correct stale statements rather than assuming the previous decision was right."
 
 ## 5:00-9:00 — Establish the baseline
@@ -42,7 +44,7 @@ Open the default workflow and the architecture/measurement notes in separate edi
 
 "In the browser, I am opening the Actions run list for this repository. The project has five previously recorded baseline durations: 177, 188, 149, 194, and 143 seconds. Their median is 177 seconds. The historical resource summary reports 3,275 megabytes median peak RAM and 2,754 megabytes median disk growth."
 
-"I am opening the current baseline run details. This run took about 164 seconds and succeeded. I will keep that as one observation. I will not combine a single current run with five older runs and call the mixture a new median."
+"I am opening the latest sequential baseline details. Run 51778491587 succeeded in 232 seconds, with 3,608 megabytes peak RAM and 2,734 megabytes disk growth. An earlier run on another commit took 164 seconds. I will keep each observation attached to its commit and will not merge unlike runs into a new median."
 
 "The one-run result is useful for context, but it is not proof of a stable trend. Runner load, cache state, and test retries can change a single measurement."
 
@@ -62,7 +64,7 @@ Open Candidate A workflow and its GitHub Actions run in the browser.
 
 "In Actions, I am opening run 51767743697 for Candidate A. The workflow completed successfully in about 236 seconds. The resource report shows a peak of 3,683 megabytes of memory and 2,732 megabytes of disk growth."
 
-"This run is slower than the 163-second current baseline run and also slower than the historical 177-second median. It is only one run, so I will not claim Candidate A is always slower, but this result does not support promoting it."
+"This older run is slower than the historical 177-second median, but it is on another commit and is not a controlled comparison with the latest run. It is only one observation, so I will not claim Candidate A is always slower or promote it from this result."
 
 "I am noting that parallelizing one small test stage may not offset the serial integration, E2E, and build stages. The decision is to keep Candidate A as a benchmark artifact, not the default."
 
@@ -76,23 +78,25 @@ Open the Candidate B workflow, mapper script, selection map, and mapper test.
 
 "Next I open the mapper script and its unit test. The mapper is a safety boundary: a false negative could suppress a needed test. That makes its fallback behavior more important than saving a few minutes."
 
-"I am checking the Actions run 51769143334. It succeeded in about 182 seconds. The individual jobs report different memory and disk figures, so I record the maximum per-job peak rather than adding values from separate runners. The maximum observed per-job peak was 3,735 megabytes of RAM and 2,463 megabytes of disk growth."
+"I am checking the latest same-commit Candidate B run, 51778491577. It succeeded in 149 seconds. Its unit, integration, E2E, and build jobs all ran, so this run does not demonstrate selective-test savings. The maximum per-job peak was 3,790 megabytes of RAM and 2,461 megabytes of disk growth; I do not add resource values from separate runners."
 
-"This was one successful run, about 19 seconds slower than the current baseline run. A later successful run took about 226 seconds on a different commit, so I cannot treat it as an apples-to-apples repeat."
+"This is one successful observation on the same commit as the 232-second baseline, but both workflows overlapped. A prior Candidate B run took 182 seconds on another commit, and a repeat took 226 seconds on a different commit. These are not five controlled repeats."
 
-"Candidate B can still be valuable when a change really affects only one test layer, but this run does not prove a speed win. I am keeping the map as candidate configuration and retaining the sequential production workflow."
+"Candidate B may save time when a change affects only one suite, but this run ran every suite and did not demonstrate that benefit. I am keeping it as candidate configuration, not promoting it as the production default."
 
 "I am checking whether all test jobs ran in the successful Actions run. If they all ran, I will say that this event did not demonstrate selective skipping. I will not claim a selected subset unless the job list shows it."
 
 ## 18:00-23:00 — Candidate C: diagnose the failure
 
-Open Candidate C run 51769590701 or 51771943271 and its failing E2E log.
+Open Candidate C runs 51769590701 and 51771943271 and their failing E2E logs, then open revised run 51778713165.
 
-"I am opening Candidate C's failing Actions run. This design splits unit, integration, E2E, and build work into separate jobs and originally uploaded node_modules from one job for downstream jobs."
+"I am opening the two failing Candidate C runs. This design splits unit, integration, E2E, and build work into separate jobs and originally uploaded node_modules from one job for downstream jobs."
 
 "In the log for the E2E job, I am locating the repeated Next.js error: the web server cannot resolve instrument-module-getter. I am checking the exact message, not guessing that this is just a missing browser."
 
 "The unit and integration jobs succeeded, but E2E failed after downloading the dependency artifact. The build was skipped because its required job failed."
+
+"The revised Candidate C has since passed once as run 51778713165 on commit a5cfada, finishing in 135 seconds. Its resource metrics were not sampled, and this single run is not a five-run benchmark. I am treating it as starting evidence; in this recording I will make the fix from input 12 and run a fresh validation rather than claiming that an earlier run happened on camera."
 
 "A second run failed in the same way. These are two observed failures, not one random timeout."
 
@@ -134,9 +138,9 @@ Open the default and candidate A/B workflows, then README and CI_ARCHITECTURE.
 
 "In README, I am removing the appended stale task notes. They described different test counts and a different project architecture. Leaving them would mislead contributors and reviewers."
 
-"I am updating the CI architecture documentation with observed run IDs, durations, failures, and resource values. The decision is to keep the baseline as default because current single-run evidence does not establish a faster, reliable alternative."
+"I am updating the CI architecture documentation with run IDs, durations, outcomes, and resource values where measured. Candidate C is fastest in one latest observation, but its resources were not sampled and the runs overlap. I am keeping the sequential default until comparable repeats establish a reliable improvement."
 
-"The Candidate C fix is marked pending until it has a fresh passing Actions run. I will not label it fixed just because the YAML edit is complete."
+"The latest Candidate C run passed all four jobs, but it is one observation and has no resource report. I will not present that as proof of a stable performance or resource win."
 
 "I am noting that the Candidate B map remains a candidate, not the active production workflow. It needs false-negative probes and five comparable runs before a promotion decision."
 
@@ -152,7 +156,7 @@ Run local tests and inspect YAML syntax.
 
 "I am searching for the obsolete model: selective typo and for the old fixed secret strings. I also scan the project copy for personal emails and the employer-specific domain."
 
-"The earlier Candidate C failures remain in the benchmark record. I will run the revised Candidate C from the workflow_dispatch control after the edit. If that run is not complete on camera, I will mark it pending rather than claim success."
+"The earlier Candidate C failures remain in the benchmark record. After editing from input 12, I will start a new workflow_dispatch run and wait for unit, integration, E2E, and build results. If the run does not finish, I will mark it pending rather than claim success."
 
 "I am recording the test results exactly as displayed. A YAML parse and unit test pass are not the same as a successful full GitHub Actions run."
 
@@ -182,9 +186,9 @@ Review the final archive contents on camera before speaking the entire epilogue.
 
 "I have checked the archive structure against the numbered list. The input files have their original extensions, the test folders are present, artifact 1 records the real measurements, and final output 1 contains the project and hidden GitHub workflow files."
 
-"My concrete decision is to keep the sequential workflow as the default for now. Candidate A's observed run took 236 seconds, Candidate B's observed run took 182 seconds, and the current baseline run took 164 seconds. Candidate C failed twice because the node_modules artifact did not preserve a working Next.js installation."
+"My decision is to keep the sequential workflow as default for now. The latest baseline took 232 seconds, Candidate B took 149 seconds with every suite running, and revised Candidate C took 135 seconds once. The old Candidate C failed twice after transferring node_modules. These runs overlap and are not repeated comparable benchmarks."
 
-"The Candidate C workflow now uses independent cached installs and installs Chromium in the E2E runner, but it still needs a passing run. None of the alternatives has five comparable runs, so I cannot claim the 20 percent improvement or zero-flake target."
+"Candidate C now uses independent cached installs and installs Chromium in the E2E runner. Its 135-second observation is below the 141.6-second target derived from the historical baseline, but it has no resource sample and no comparable repeats. No candidate has five comparable runs, so I cannot claim a stable 20 percent improvement or zero-flake result."
 
 "This is a deliberate engineering result: the safest current choice is not to promote an unproven optimization. The data, failure cause, candidate workflow, and follow-up validation requirement are all in the deliverable."
 
