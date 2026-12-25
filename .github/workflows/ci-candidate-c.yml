@@ -25,6 +25,9 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Start resource sampler
+        id: resource_sampler
+        run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Lint & Typecheck
@@ -33,6 +36,11 @@ jobs:
           npm run frontend:typecheck
       - name: Unit tests
         run: npm run test:unit
+      - name: Report peak resources
+        if: always() && steps.resource_sampler.outcome == 'success'
+        run: |
+          echo "### Unit runner resources" >> "$GITHUB_STEP_SUMMARY"
+          bash scripts/report-peaks.sh /tmp/res.csv | tee -a "$GITHUB_STEP_SUMMARY"
 
   integration:
     name: Integration Tests
@@ -45,10 +53,18 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Start resource sampler
+        id: resource_sampler
+        run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Integration tests
         run: npm run test:integration
+      - name: Report peak resources
+        if: always() && steps.resource_sampler.outcome == 'success'
+        run: |
+          echo "### Integration runner resources" >> "$GITHUB_STEP_SUMMARY"
+          bash scripts/report-peaks.sh /tmp/res.csv | tee -a "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: Playwright E2E Tests
@@ -61,6 +77,9 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Start resource sampler
+        id: resource_sampler
+        run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Install Playwright Chromium
@@ -71,6 +90,11 @@ jobs:
           AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_EMAIL: "10000"
           AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_IP: "10000"
         run: npm run test:e2e
+      - name: Report peak resources
+        if: always() && steps.resource_sampler.outcome == 'success'
+        run: |
+          echo "### E2E runner resources" >> "$GITHUB_STEP_SUMMARY"
+          bash scripts/report-peaks.sh /tmp/res.csv | tee -a "$GITHUB_STEP_SUMMARY"
 
 
   build:
@@ -85,7 +109,15 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Start resource sampler
+        id: resource_sampler
+        run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Build
         run: npm run build
+      - name: Report peak resources
+        if: always() && steps.resource_sampler.outcome == 'success'
+        run: |
+          echo "### Build runner resources" >> "$GITHUB_STEP_SUMMARY"
+          bash scripts/report-peaks.sh /tmp/res.csv | tee -a "$GITHUB_STEP_SUMMARY"

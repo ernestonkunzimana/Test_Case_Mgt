@@ -1,4 +1,4 @@
-name: CI Candidate A
+name: CI Candidate A (4-worker Unit Tests)
 on:
   workflow_dispatch:
 
@@ -40,11 +40,11 @@ jobs:
           NEXT_PUBLIC_API_BASE: http://localhost:5000
         run: npm run frontend:typecheck
 
-      - name: Unit tests (W workers)
+      - name: Unit tests (4 workers)
         timeout-minutes: 8
         env:
           NODE_ENV: test
-        run: npm run test:unit -- --maxWorkers=3 --logHeapUsage
+        run: npm run test:unit:parallel
 
       - name: Integration tests
         timeout-minutes: 12

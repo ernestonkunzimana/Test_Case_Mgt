@@ -628,9 +628,9 @@ Full benchmark methodology, candidate designs, validation templates, and promoti
 ### 1. Workflow Restructuring
 - **Default sequential pipeline** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): Runs `Lint -> Type Check -> Unit Tests -> Integration Tests -> Playwright E2E -> Production Build` so fast static checks fail first before heavier database and browser stages.
 - **Three CI candidates** for benchmarking under identical runner conditions (A and C are manual-dispatch; B also runs on pushes and pull requests):
-  - **Candidate A** ([`.github/workflows/ci-candidate-a.yml`](.github/workflows/ci-candidate-a.yml)): cached install and three-worker unit tests, followed by integration, E2E, and build.
-  - **Candidate B** ([`.github/workflows/ci-candidate-b.yml`](.github/workflows/ci-candidate-b.yml)): maps changed paths with [`.github/scripts/map-changes-to-tests.js`](.github/scripts/map-changes-to-tests.js) and [`.github/test-selection-map.json`](.github/test-selection-map.json), then runs selected test layers.
-  - **Candidate C** ([`.github/workflows/ci-candidate-c.yml`](.github/workflows/ci-candidate-c.yml)): runs static/unit, integration, and E2E jobs independently with cached clean installs; the build waits for all three.
+  - **Candidate A** ([`.github/workflows/ci-candidate-a.yml`](.github/workflows/ci-candidate-a.yml)): cached install and four-worker unit tests via `npm run test:unit:parallel`, followed by integration, E2E, and build.
+  - **Candidate B** ([`.github/workflows/ci-candidate-b.yml`](.github/workflows/ci-candidate-b.yml)): maps changed paths on pushes and pull requests; manual benchmark dispatch runs all test layers.
+  - **Candidate C** ([`.github/workflows/ci-candidate-c.yml`](.github/workflows/ci-candidate-c.yml)): runs static/unit, integration, and E2E jobs independently with cached clean installs and per-job resource summaries; the build waits for all three.
 
 ### 2. Dependency Management Improvement
 - Root-lockfile npm caching via `actions/setup-node@v6` (`package-lock.json`) with `npm ci --prefer-offline --no-audit --no-fund`.
@@ -638,7 +638,7 @@ Full benchmark methodology, candidate designs, validation templates, and promoti
 - Candidate B can skip unaffected suites only when the path mapper proves the change is covered. Candidate C deliberately installs from the lockfile in each runner rather than transferring `node_modules`, which previously caused a Next.js module-resolution failure.
 
 ### 3. Execution Optimization
-- Parallel unit execution (`npm run test:unit -- --maxWorkers=3 --logHeapUsage`) in Candidate A.
+- Parallel unit execution (`npm run test:unit:parallel`, Node test concurrency 4) in Candidate A.
 - Selective layer skipping via [`.github/test-selection-map.json`](.github/test-selection-map.json) in Candidate B, with safe full-suite fallbacks on lockfile, workflow, or unmapped path edits.
 - CI uses `.github/scripts/sample-resources.sh`, `.github/scripts/report-peaks.sh`, and `.github/scripts/run-metrics.sh` for runner-resource and run-timing reports. The manually dispatched [`prime-cache.yml`](.github/workflows/prime-cache.yml) is not part of benchmark measurements.
 - The available single-run comparisons do not meet the 20% reduction target. The sequential workflow remains the default until each candidate has at least five comparable runs and passes reliability checks; see [CI_ARCHITECTURE.md](CI_ARCHITECTURE.md).

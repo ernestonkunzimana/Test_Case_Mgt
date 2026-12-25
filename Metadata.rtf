@@ -1,8 +1,8 @@
 {\rtf1\ansi\deff0
 {\fonttbl{\f0 Calibri;}}
 \f0\fs22
-\b Task scope for the new recording\b0\par
-Review the Test_Case_Mgt Node.js/MongoDB repository's existing CI workflow and three candidate workflows. Use recorded GitHub Actions results to identify reliability and performance risks, fix the Candidate C dependency-transfer failure, preserve the sequential workflow as default until repeated comparable runs justify a change, and prepare a clean, correctly named deliverables archive.\par
+\b Approved Goal / Request (copy verbatim to TaskRecorder description and opening notes)\b0\par
+Evaluate and improve the CI/CD architecture of an existing Node.js application repository by diagnosing a test suite that takes over ten minutes to run, working within the disk and memory limits of the CI runners, comparing different workflow designs such as running tests in parallel, running only tests affected by code changes, and splitting tests across separate jobs, then implementing the best approach based on measured results for reliability, speed, and resource use.\par
 \par
 \b Starting inputs\b0\par
 input 1.json: package.json. Source: own earlier project work at https://github.com/ernestonkunzimana/Test_Case_Mgt.\par
@@ -22,7 +22,7 @@ input 14.md: existing docs/ci-measurements.md from the same repository.\par
 \par
 \b In-between artifacts\b0\par
 artifact 1.txt: baseline and candidate run IDs, durations, conclusions, and resource measurements where available, including the latest same-commit validation.\par
-artifact 2.yml: Candidate A workflow with CI-only secret placeholders.\par
+artifact 2.yml: Candidate A workflow with CI-only secret placeholders and the verified four-worker Node test script.\par
 artifact 3.yml: Candidate B workflow with CI-only secret placeholders.\par
 artifact 4.yml: revised Candidate C workflow using independent cached npm installs instead of transferring node_modules.\par
 artifact 5.json: structured baseline and candidate run comparison. Candidate B and revised Candidate C have now passed once on commit a5cfada; B ran all suites, C took 135 seconds, and C has no resource sample. These are not five-run candidate benchmarks.\par
@@ -34,7 +34,9 @@ final output 3.json: Candidate B path-selection map, retained as candidate confi
 \par
 \b Verification and limitations\b0\par
 Existing evidence includes a five-run baseline median of 177 seconds and older individual runs for Candidates A, B, and C. Latest validation on commit a5cfada: sequential baseline 232 seconds (3,608 MB peak RAM, 2,734 MB disk growth); Candidate B 149 seconds (maximum per-job 3,790 MB RAM and 2,461 MB disk growth; all suites ran); revised Candidate C 135 seconds (success, resources not sampled). The workflows ran concurrently, so these single observations are not controlled repeated benchmarks. Candidate C is the fastest latest observation, but no candidate has five comparable runs or a stable resource comparison; keep the sequential default and do not claim a measured winner.\par
+The earlier Candidate A workflow reported success at 236 seconds, but invoked the unit-test script that fixes concurrency at one. Do not treat it as a valid parallel benchmark. The corrected candidate now calls the existing four-worker script. Candidate B's manual benchmark dispatch runs all suites; push and pull-request events remain selective.\par
 The previous recording must be replaced, not edited: it used TaskRecorder 2.4.4, did not show all candidate work or packaging, and ended without an epilogue. Record again with TaskRecorder 2.5.0 or newer, show the actual starting inputs, narrate each action and reason, and verify the archive before finishing.\par
-This Metadata and the task idea must be reviewed and approved for a new recording before recording begins. The old approved Goal's over-ten-minute baseline does not match this project; the actual baseline is about four minutes. Do not dispute findings that match the recording. The recording also referenced a run-ci-stages composite action not present in the submitted project; do not use or claim that helper unless its source is included as an input and shown accurately.\par
+The Goal above is already approved and must remain verbatim. Use the same exact text as the TaskRecorder description and as the first text in the opening notes document. The approved Goal says the test suite takes over ten minutes, but the available repository evidence shows a historical median of 177 seconds and a recent run of 232 seconds. Do not claim that this repository meets the over-ten-minute premise; show the measured evidence and disclose the mismatch. If the fixed Goal cannot be reconciled with the actual task evidence, seek guidance before recording rather than changing the approved Goal or inventing results.\par
+The recording also referenced a run-ci-stages composite action not present in the submitted project; do not use or claim that helper unless its source is included as an input and shown accurately.\par
 The ZIP root folder is named Deliverables. Copy-only privacy cleanup replaces test credentials and the employer-specific host with safe placeholders. No real secrets or private contact data are included.\par
 }

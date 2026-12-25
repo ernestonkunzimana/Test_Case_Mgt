@@ -1,0 +1,9 @@
+APPROVED GOAL / TASKRECORDER DESCRIPTION
+
+Evaluate and improve the CI/CD architecture of an existing Node.js application repository by diagnosing a test suite that takes over ten minutes to run, working within the disk and memory limits of the CI runners, comparing different workflow designs such as running tests in parallel, running only tests affected by code changes, and splitting tests across separate jobs, then implementing the best approach based on measured results for reliability, speed, and resource use.
+
+OPENING NOTES
+
+I will use the approved Goal verbatim. The available repository evidence shows a historical baseline median of 177 seconds and a recent baseline run of 232 seconds; it does not support the Goal's over-ten-minute premise. I will disclose this limitation and will not invent or misstate a runtime.
+
+I will inspect the sequential workflow and the three candidate designs, diagnose Candidate C's dependency-transfer failure, validate the revised workflow, and package the measured evidence. I will keep the sequential workflow as default because the available candidate runs are not controlled repeats and do not establish a reliable winner.
