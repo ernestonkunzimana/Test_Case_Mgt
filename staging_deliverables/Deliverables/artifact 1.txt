@@ -1,0 +1,27 @@
+Baseline runner timing log (before changes)
+
+Historical baseline (five successful runs):
+Durations: 177s, 188s, 149s, 194s, 143s
+Median duration: 177s
+Median peak RAM: 3275 MB
+Median peak disk growth: 2754 MB
+Result: 5/5 successful
+
+Recent individual Actions runs (not a controlled five-run candidate comparison):
+Sequential baseline, run 51764263350, commit 59fcd2a: 164s, success, 3680 MB peak RAM, 2730 MB disk growth.
+Candidate A, run 51767743697, commit 59fcd2a: 236s, success, 3683 MB peak RAM, 2732 MB disk growth.
+Candidate B, run 51769143334, commit 59fcd2a: 182s, success, max per-job 3735 MB RAM and 2463 MB disk growth.
+Candidate C with node_modules artifact, run 51769590701, commit 59fcd2a: 401s, E2E failed.
+Candidate B repeat, run 51771201534, commit f8db389: 226s, success, different commit and not directly comparable.
+Candidate C with node_modules artifact, run 51771943271, commit 59fcd2a: 422s, E2E failed.
+
+Candidate C failure: the E2E web server could not resolve Next.js internal module instrument-module-getter after node_modules was downloaded from another runner. The revised Candidate C uses an independent cached npm install in each job and is pending a new Actions run.
+
+Decision: keep the sequential workflow as default. Available candidate results do not demonstrate a stable performance improvement. The historical 20% target is 141.6s or less; no candidate has five comparable runs or meets this target in the available observations.
+
+Historical source run IDs:
+49104596653
+49104587819
+49104578732
+49104568887
+49104558866

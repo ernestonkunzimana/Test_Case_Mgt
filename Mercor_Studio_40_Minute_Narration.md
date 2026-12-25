@@ -1,231 +1,193 @@
-# Mercor Studio 40-Minute Narration Script
+# Mercor Studio 40-Minute Rerecording Guide
 
-Use this script as a spoken guide. Keep a natural pace and pause about one second after each click. Do not read the script mechanically.
+This guide is for a **new recording** using the current Test Case Management project. Update the Studio task idea and Metadata before recording: the old approved idea describes a different Jest/PostgreSQL project and a baseline over ten minutes. This project is Node.js/MongoDB, its historical baseline median is 177 seconds, and one current baseline run took 164 seconds. Do not reuse the old recording or claim a result that the screen does not show.
 
-## 0:00-2:00 - Opening task, input, and plan
+Use TaskRecorder 2.5.0 or newer. Keep the Accessibility Inspector window closed, keep application windows visible, use menu commands instead of extra shortcuts, pause about one second after clicks, narrate what/where/why, and finish the epilogue before opening TaskRecorder to stop.
 
-"Hello. This is a CI/CD architecture task for my Test Case Management repository. My goal is to evaluate the existing GitHub Actions workflow, compare three candidate architectures, keep test coverage intact, select the winning design, promote it to the final workflow, and prepare a clean Dawn deliverable. I am Ernesto Nkunzimana, and I am working with my own repository from the browser and a code editor."
+## 0:00-2:00 — Opening: goal, starting state, plan
 
-"Before changing anything, I am going to show the starting input in the repository. The main input is the existing workflow in .github/workflows/ci.yml. It currently performs linting, type checking, unit tests, integration tests, Playwright E2E tests, and a production build in separate sequential stages. I will keep this as input 1 and preserve it unchanged."
+Show the short goal note beside the TaskRecorder window for a moment. Then begin:
 
-"The second input is my pre-recording task notes. They define three design choices: Candidate A with parallel unit tests and shared npm caching, Candidate B with change-based test selection, and Candidate C with split jobs and dependency artifacts. They also require validation, five-run benchmarking where possible, privacy cleanup, and the Project Dawn folder and ZIP naming."
+"This task is about CI reliability and feedback time in a real Node.js and MongoDB application. I am starting from the existing project files, not from a finished CI redesign. The current default workflow runs lint, type checking, unit tests, integration tests, Playwright E2E, and a production build sequentially."
 
-"My plan has four phases. First, I will establish the baseline and inspect the existing workflow. Second, I will implement and compare the three candidates. Third, I will review resource use and selection risk, promote the strongest candidate, and rerun the focused validation. Finally, I will prepare the final output folder, verify every workflow file, scan for sensitive data, create Deliverables.zip, and review the result on camera."
+"My deliverable is a clean project package with the starting files, three candidate workflows, baseline and candidate evidence, and a final architecture decision. My plan is to inspect the project and baseline first, compare the existing candidate approaches using the actual Actions runs, fix the specific dependency-transfer failure in Candidate C, run focused validation, and then package the result."
 
-"I am now opening the repository input files at the project root. I will not use pre-done deliverables as the starting point. I am loading the existing repository, then the workflow and benchmark notes, from an empty project window."
+"I will not claim that an optimization won unless the measurements support it. The historical baseline median is 177 seconds, so a 20 percent reduction would need a comparable median of about 142 seconds or less. Right now, there are only individual candidate runs, not five comparable runs per candidate."
 
-## 2:00-5:00 - Baseline and repository orientation
+"I will first show the starting inputs in the file explorer, then work through the workflows in the editor. The input project is my earlier repository work. I have removed sensitive sample values from the submission copies, and I will keep test data synthetic."
 
-"In the project explorer, I am locating .github/workflows/ci.yml. This is the current full workflow. I open it in the editor so that every stage and condition is visible."
+"My checks at the end are: confirm the workflows parse, run the smallest relevant tests, inspect the candidate Actions results, scan the package for private data, and test the archive. I will compare the finished package with the file list before I stop recording."
 
-"I explain why I am reading this file first. It establishes the implementation, not just the documentation. If the workflow itself omits a cache, health check, or fallback, the benchmark result could be misleading. I am checking the jobs, triggers, setup-node version, dependency installation, test scripts, and build stage."
+## 2:00-5:00 — Load the starting inputs
 
-"In the workflow, I see the Node 22 setup, sequential Lint, Type Check, Unit, Integration, E2E, and Build stages, plus resource sampling. I am not changing these baseline stages during inspection. The baseline evidence is also recorded in docs/ci-measurements.md and runs-baseline.txt."
+In the project explorer, open the delivered input folders. Pause after each click. Say where the item is before selecting it.
 
-"On the project root, I open docs/ci-measurements.md. I am using this file to understand how many runs exist, which values are verified, and whether there is enough evidence for a decision."
+"In the file explorer on the left, I am opening input 1, the root package manifest. It tells me this is an Express and Next.js application using MongoDB, Playwright, and Node's test runner. This matters because I should not describe it as a Jest/PostgreSQL project."
 
-"The baseline has five successful runs. The median duration is 177 seconds, peak RAM is 3275 MB, peak disk is 2754 MB, and the median stage durations are 15 seconds for install, 15 seconds for lint and type checking, 6 seconds for unit tests, 44 seconds for integration tests, 51 seconds for E2E, and 11 seconds for build."
+"Below it, input 2 is the root package lock. I will preserve it and use it for clean installs so the candidate runs use the same dependency versions."
 
-"This matters because the project needs at least a 20 percent duration reduction. With a 177-second baseline, that target would need a median below approximately 142 seconds. I will keep this threshold in mind and avoid calling a design a winner until it has evidence."
+"Input 3 is the current sequential workflow. I am opening it from the workflow input folder. It is my control case: static checks, unit, integration, browser tests, and build run in order."
 
-"I also open CI_ARCHITECTURE.md. It documents candidate designs and the verification gaps. I am checking whether the repository claims are supported by artifacts."
+"Inputs 4, 5, and 6 are the unit, integration, and E2E test folders. Input 7 is the project README. I am locating each folder from the inputs directory so the viewer can see what I began with."
 
-"One judgment call is to separate measured evidence from intended design. Less experienced work might label Candidate B as proven because it is designed to skip tests. I am instead marking the architecture as selected only when evidence exists and explicitly recording that candidate timing may still be pending."
+"I am also loading input 8, the existing Candidate B path map, input 9, the path-mapping script, and inputs 10 through 12, the original candidate workflow files. These are prior project work, so I am identifying them as starting material rather than claiming that I created them during this recording."
 
-## 5:00-8:00 - Candidate A
+"Inputs 13 and 14 are the earlier architecture notes and measurement table. I will compare them with the current Actions evidence and correct stale statements rather than assuming the previous decision was right."
 
-"I am now opening the Candidate A workflow in .github/workflows/ci-candidate-a.yml. Candidate A uses 4-worker unit tests with a shared dependency installation and npm cache."
+## 5:00-9:00 — Establish the baseline
 
-"I open the workflow settings near the top. The reason for this candidate is straightforward: unit tests are one of the shorter stages, but running them on four workers could improve CPU utilization without splitting every test type across different machines."
+Open the default workflow and the architecture/measurement notes in separate editor tabs. Avoid covering the browser window completely when switching applications.
 
-"I inspect the setup-node action. The cache dependency path is package-lock.json, so the cache key is based on the lock file. This prevents an uncontrolled dependency graph and gives repeatable installs."
+"In the editor, I am opening the default CI workflow. At the top, I check its triggers, permissions, Node version, and environment. Then I follow the jobs from install through build. This gives me the control architecture before I compare candidates."
 
-"I inspect the unit-test command. It invokes the project unit script with worker settings. I verify this project script already supports Node test execution and does not accidentally add an unsupported option."
+"In the browser, I am opening the Actions run list for this repository. The project has five previously recorded baseline durations: 177, 188, 149, 194, and 143 seconds. Their median is 177 seconds. The historical resource summary reports 3,275 megabytes median peak RAM and 2,754 megabytes median disk growth."
 
-"I am not relying on a single candidate file. I also inspect package.json at the project root to confirm that the unit script actually invokes the test files."
+"I am opening the current baseline run details. This run took about 164 seconds and succeeded. I will keep that as one observation. I will not combine a single current run with five older runs and call the mixture a new median."
 
-"The root script uses the repository test helper and Node's test runner. The four-worker setting is candidate-specific and should remain isolated from the final default until benchmarked."
+"The one-run result is useful for context, but it is not proof of a stable trend. Runner load, cache state, and test retries can change a single measurement."
 
-"I close Candidate A and move to Candidate B. The reason for this order is to keep the comparison evidence separate. Candidate A optimizes execution, Candidate B optimizes scope, and Candidate C optimizes isolation."
+"In the measurement notes, I am checking whether stage times, resource use, and failures are all recorded. If a metric is missing, I will say it is missing instead of estimating it from a chart."
 
-## 8:00-12:00 - Candidate B and change mapping
+"I am documenting the acceptance threshold. Twenty percent below 177 seconds is 141.6 seconds. A candidate needs five comparable runs, preserved coverage, and no unexplained flakes before I recommend it."
 
-"I open .github/workflows/ci-candidate-b.yml in the editor. Candidate B starts with a changed-file analysis job. This job calculates a diff, maps changed paths to test layers, and emits unit, integration, and E2E flags."
+## 9:00-13:00 — Candidate A: parallel unit tests
 
-"I open .github/scripts/map-changes-to-tests.js next to the workflow. I inspect it to verify what it does with lock files, workflows, unmapped paths, and test configuration."
+Open Candidate A workflow and its GitHub Actions run in the browser.
 
-"The selection mapper is the highest-risk part of this design. If it misses a dependency, a relevant test job could be skipped. For that reason, I look for a conservative full-suite fallback."
+"I am opening the Candidate A workflow in the editor. Candidate A keeps most of the sequence but uses three unit-test workers and npm caching. The setting is three, not four, so I am checking the actual command instead of repeating the old note."
 
-"I open .github/test-selection-map.json. It maps source areas to test layers. I compare the map with the repository structure and tests. An experienced engineer will treat this as a behavior-sensitive allowlist, not an optimization cache."
+"I follow the setup-node block. Its cache key is tied to package-lock.json, which makes the dependency cache follow the locked dependency graph."
 
-"I inspect the CI change-selection unit test at tests/unit/ci-change-selection.test.js. It verifies mapping behavior. This test matters because a UI or utility change could require both unit and integration coverage."
+"I am checking the test command against the package scripts. This is important because an extra runner flag can look plausible but be unsupported by the project's test runner."
 
-"A judgment call here is to retain the full-suite fallback for lockfile changes, workflow changes, and unmapped paths. A less experienced person might optimize every line and allow unmapped paths to skip tests. That can create false negatives."
+"In Actions, I am opening run 51767743697 for Candidate A. The workflow completed successfully in about 236 seconds. The resource report shows a peak of 3,683 megabytes of memory and 2,732 megabytes of disk growth."
 
-"Another judgment call is to keep build enabled as a final gate rather than skipping it during selective runs. A source change should not reach a merge if the production build has not been checked."
+"This run is slower than the 163-second current baseline run and also slower than the historical 177-second median. It is only one run, so I will not claim Candidate A is always slower, but this result does not support promoting it."
 
-"I inspect the workflow outputs. The analyze job exposes unit, integration, and E2E flags. The unit, integration, and E2E jobs read those outputs. The build job depends on those test jobs and is guarded against cancellation and failure."
+"I am noting that parallelizing one small test stage may not offset the serial integration, E2E, and build stages. The decision is to keep Candidate A as a benchmark artifact, not the default."
 
-"I note one implementation detail: optional test jobs are skipped by the if condition. The build condition must still produce safe behavior when all test jobs are skipped."
+## 13:00-18:00 — Candidate B: selective test mapping
 
-"For a stronger implementation, I would add mapper tests for every high-risk path and a periodic full-suite run. I am not inventing benchmark evidence here; I am recording the design and its risk."
+Open the Candidate B workflow, mapper script, selection map, and mapper test.
 
-## 12:00-16:00 - Candidate C
+"I am opening Candidate B in the editor. The analyze job computes changed paths and the mapper selects the test layers. The unit, integration, and E2E jobs read the outputs from that analysis."
 
-"I open .github/workflows/ci-candidate-c.yml. Candidate C creates separate unit, integration, E2E, and build jobs."
+"In the adjacent editor tab, I am opening the selection map. It classifies source paths by which test layers may be affected. I am checking that broad changes, workflow changes, dependency changes, and unknown paths fall back conservatively."
 
-"The unit job installs dependencies, runs static checks and unit tests, then uploads node_modules as an artifact. Integration and E2E jobs download that artifact. The build job runs after E2E."
+"Next I open the mapper script and its unit test. The mapper is a safety boundary: a false negative could suppress a needed test. That makes its fallback behavior more important than saving a few minutes."
 
-"I inspect the artifact name and path. The unit job uses node-modules-bundle and the downstream jobs download the same name into node_modules."
+"I am checking the Actions run 51769143334. It succeeded in about 182 seconds. The individual jobs report different memory and disk figures, so I record the maximum per-job peak rather than adding values from separate runners. The maximum observed per-job peak was 3,735 megabytes of RAM and 2,463 megabytes of disk growth."
 
-"The potential benefit is isolation and stage-specific failure boundaries. The potential cost is artifact transfer and storage."
+"This was one successful run, about 19 seconds slower than the current baseline run. A later successful run took about 226 seconds on a different commit, so I cannot treat it as an apples-to-apples repeat."
 
-"I notice that uploading node_modules can be large and slow. In GitHub Actions, a dependency archive may be more costly than reinstalling dependencies with a cache. The candidate also requires permissions and artifact reliability."
+"Candidate B can still be valuable when a change really affects only one test layer, but this run does not prove a speed win. I am keeping the map as candidate configuration and retaining the sequential production workflow."
 
-"I inspect retention-days. One day is enough for an individual run and limits storage. I also verify that the final build has a dependency artifact before running."
+"I am checking whether all test jobs ran in the successful Actions run. If they all ran, I will say that this event did not demonstrate selective skipping. I will not claim a selected subset unless the job list shows it."
 
-"I check for node_modules permission issues and cross-job consistency. I would consider tar and permission-preserving transport or isolated installs instead of directly sharing the directory. The workflow should not assume an environment artifact is portable between runner instances."
+## 18:00-23:00 — Candidate C: diagnose the failure
 
-"My judgment call is not to call Candidate C the winner automatically. Job isolation is not the same as end-to-end speed. A large node_modules artifact can erase the benefit of parallel stages."
+Open Candidate C run 51769590701 or 51771943271 and its failing E2E log.
 
-"I return to CI_ARCHITECTURE.md and verify that the recorded Candidate C limitation is still honest: one E2E run timed out waiting for webServer, and there was no complete five-run comparison."
+"I am opening Candidate C's failing Actions run. This design splits unit, integration, E2E, and build work into separate jobs and originally uploaded node_modules from one job for downstream jobs."
 
-## 16:00-20:00 - Validation and resource evidence
+"In the log for the E2E job, I am locating the repeated Next.js error: the web server cannot resolve instrument-module-getter. I am checking the exact message, not guessing that this is just a missing browser."
 
-"I now run a local unit test baseline. I use the repository scripts rather than creating a separate ad hoc test command."
+"The unit and integration jobs succeeded, but E2E failed after downloading the dependency artifact. The build was skipped because its required job failed."
 
-"I open the terminal and first run npm run test:unit. This verifies the unit suite used by the candidates and confirms whether the project dependencies are installed."
+"A second run failed in the same way. These are two observed failures, not one random timeout."
 
-"I explain why I am not starting with integration tests. Unit tests are fast and establish whether the core logic and mapping are still valid before adding database and browser setup."
+"The important engineering point is that a node_modules directory is not a portable build artifact in this setup. Package symlinks and platform-specific module contents can be altered when the directory is archived and restored."
 
-"After the unit run, I run the frontend type check and lint. These are static gates in all candidates. I want to confirm that the baseline source builds in the current environment."
+"I am checking the Playwright browser setup separately. Candidate C also needs an explicit Chromium installation in its own E2E runner. A browser install in another job does not carry over to a fresh runner."
 
-"I also inspect npm scripts in package.json to ensure the workflow names match real scripts. This prevents YAML syntax being correct while CI silently calls a missing command."
+"The trade-off is now clear: job isolation can improve parallelism, but sharing an unsafe dependency directory can break runtime resolution. I will replace the artifact handoff with clean lockfile installs, use the npm cache to avoid repeated network downloads, and run the test jobs independently."
 
-"For benchmark evidence, I look at the run IDs and measurements already recorded. I do not fabricate GitHub run timings. The final comparison must show which runs are real and which candidate measurements are missing."
+## 23:00-29:00 — Fix Candidate C safely
 
-"I calculate the baseline target manually. The median baseline is 177 seconds. A 20 percent reduction requires 141.6 seconds or less. I state this as a threshold, not as an unsupported result."
+Open original Candidate C workflow and make the changes during recording. Explain before each edit and pause after each click.
 
-"I inspect the resource scripts at .github/scripts/sample-resources.sh and report-peaks.sh. These scripts determine peak RAM and disk data. Their implementation must remain consistent across candidates."
+"I am editing the Candidate C workflow from input 12. First, I am removing the upload-artifact step for node_modules. That is the source of the broken dependency tree in the downstream runner."
 
-"I also inspect run-metrics.sh and the candidate workflow changes. The benchmark methodology should use identical runner conditions and five runs per candidate."
+"I am removing the download-artifact steps from integration, E2E, and build. Each runner will check out the same source and install from the same package lock."
 
-"My judgment call is to keep acceptance unverified until five Candidate A, B, and C runs exist. A lower one-off duration could be runner variance, cache warm-up, or a browser retry."
+"In the unit job, I am enabling setup-node's npm cache with package-lock.json as the cache dependency. I am using npm ci with the audit and funding output disabled, so installs remain lockfile-based and concise."
 
-## 20:00-24:00 - Promote the winning architecture
+"I am adding the same Node version and npm cache setup to the integration job, followed by a clean npm ci and the integration test script."
 
-"I open CI_ARCHITECTURE.md again. The repository documentation identifies Candidate B as the selected design, but it is not yet a measured performance winner."
+"I am doing the same for E2E. Because browser binaries are runner-local, I am explicitly installing Playwright Chromium in this E2E job before the test command."
 
-"I copy or promote Candidate B to the default workflow only with the understanding that this is a selective architecture, not a benchmark-complete claim. Candidate B is the best fit because it reduces unnecessary test jobs while keeping lint, build, and full-suite fallbacks."
+"These three test jobs have no dependency on one another, so GitHub can run them in parallel. The build job depends on all three. That means a failure blocks the build, but a slow unit test no longer prevents integration and E2E from starting."
 
-"Before changing the default workflow, I compare Candidate B with the existing ci.yml. I am looking for trigger differences, job dependencies, and cache behavior."
+"I am verifying the dependencies now: only the build job has needs for unit, integration, and E2E. There is no node_modules artifact path left."
 
-"A less experienced person might simply replace ci.yml with Candidate A and assume cached unit tests are fastest. Candidate B instead changes test scope based on risk. The trade-off is a mapper false-negative risk."
+"I am checking timeout settings and the E2E login attempt limits. I preserve the established project limits and do not relax production auth policy to make tests pass."
 
-"I update ci.yml to match the selected Candidate B workflow. I keep the full-suite fallback logic in the mapper and selection script."
+"I am using the existing versioned actions and the repository's package lock. I am not adding new dependencies or a custom abstraction for this workflow."
 
-"I do not add 30 lines of unnecessary wrapper code. The implementation reuses existing scripts and workflow outputs instead of creating duplicate path detection."
+## 29:00-32:00 — Safe CI values and documentation
 
-"I update CI_ARCHITECTURE.md so the repository documentation explains that Candidate B was selected by design and that five-run acceptance remains pending."
+Open the default and candidate A/B workflows, then README and CI_ARCHITECTURE.
 
-"I update README.md so users can identify the default workflow and the three benchmark candidates. I keep the instructions concise and operational."
+"I am replacing the fixed CI-only secret-like values with optional GitHub Actions secrets and clearly labeled test-only fallbacks. The fallback values are not production credentials. A real deployment secret is not written into the repository."
 
-"I verify the Candidate B workflow for workflow syntax, job output names, needs expressions, if conditions, and default branch names."
+"I am applying the same convention consistently in the default, A, B, and C workflows. Consistent variable names make the jobs easier to review, while the safe test fallback keeps CI runnable when repository secrets are absent."
 
-"I check no typo such as model: selective appears. Candidate B uses needs.analyze.outputs, not an unsupported model field."
+"In README, I am removing the appended stale task notes. They described different test counts and a different project architecture. Leaving them would mislead contributors and reviewers."
 
-## 24:00-28:00 - Frontend and backend validation
+"I am updating the CI architecture documentation with observed run IDs, durations, failures, and resource values. The decision is to keep the baseline as default because current single-run evidence does not establish a faster, reliable alternative."
 
-"I now inspect package scripts for frontend type checking and lint. I open package.json and confirm lint:ci, frontend:typecheck, test:unit, test:integration, test:e2e, and build."
+"The Candidate C fix is marked pending until it has a fresh passing Actions run. I will not label it fixed just because the YAML edit is complete."
 
-"I run lint:ci. This is a blocking gate in the workflow. I explain that lint findings should fail the change early rather than after integration tests."
+"I am noting that the Candidate B map remains a candidate, not the active production workflow. It needs false-negative probes and five comparable runs before a promotion decision."
 
-"I run frontend:typecheck. This uses Next route type generation and TypeScript. If route types are stale, I regenerate them before deciding whether there is a source defect."
+## 32:00-35:00 — Focused validation
 
-"I run the unit suite again after the workflow documentation changes. The unit suite includes common schemas, authentication, automation, recording, Jira helpers, and the CI selection mapper."
+Run local tests and inspect YAML syntax.
 
-"I run integration tests when the unit suite passes. Integration tests require the database harness and environment variables, but they validate controllers, services, and persisted behavior."
+"I am running the unit test command from the project scripts. This validates the existing mapper and application helpers. I am watching the result count and failures rather than inferring coverage from the number of files."
 
-"I run the build only after targeted tests. The build can be slower and may require network access for font downloads, so I treat it as a separate verification stage."
+"I am running lint and frontend type checking next. These checks ensure the documentation and workflow edits did not accidentally modify source code or break project types."
 
-"I do not run Playwright E2E unless the environment is ready. A missing browser or web server is an infrastructure result, not evidence that application code is correct."
+"I am parsing the default and all three candidate YAML files. A parser confirms YAML structure; it does not prove every GitHub Actions expression is valid, so I also inspect the needs, outputs, conditions, action versions, and secret expressions."
 
-"I review test failures by module rather than treating every output line as an application defect. Missing dependencies, Node engine mismatch, and stale installs are environment failures."
+"I am searching for the obsolete model: selective typo and for the old fixed secret strings. I also scan the project copy for personal emails and the employer-specific domain."
 
-"I also check package-lock.json and dependency changes. I do not commit a lockfile generated by a wrong Node version or an accidental frontend package."
+"The earlier Candidate C failures remain in the benchmark record. I will run the revised Candidate C from the workflow_dispatch control after the edit. If that run is not complete on camera, I will mark it pending rather than claim success."
 
-## 28:00-32:00 - Privacy and naming review
+"I am recording the test results exactly as displayed. A YAML parse and unit test pass are not the same as a successful full GitHub Actions run."
 
-"I start the delivery review. The project contains documentation and test fixtures that may resemble credentials. I am checking for hardcoded passwords, secrets, tokens, personal emails, phone numbers, real names, and employer identifiers."
+## 35:00-38:00 — Build the Project Dawn archive
 
-"I inspect README.md and docker-compose.yml. Example passwords are replaced with placeholders in the submission copy. Test-only credentials remain in test fixtures where they are controlled and synthetic."
+Create or open the staging folder, then copy the numbered items. Narrate every file role.
 
-"I inspect REVIEW.md and REVIEW-2026-06-08.md. The older review had hardcoded values and an employer-specific JIRA domain. I replace only the copied submission data; I do not alter original source behavior."
+"I am creating the folder named Deliverables at the root of the archive. This is the folder name required by the upload checker; I am not putting a staging_deliverables directory around it."
 
-"I replace workflow secrets with GitHub secret references. I do not add credentials to GitHub Secrets here. The final workflow is designed to receive JWT_SECRET and JIRA_VAULT_SECRET as repository or environment secrets."
+"Input 1 is package.json, input 2 is package-lock.json, input 3 is the starting sequential workflow, and inputs 4 through 6 are the unit, integration, and E2E test folders. Input 7 is the README."
 
-"I remove employer-specific host names from the staged copy and use an example host for documentation. I preserve test behavior that references local or public-safe example domains."
+"Inputs 8 and 9 show the pre-existing Candidate B selection map and mapper script. Inputs 10 through 12 are the original candidate workflow files. Inputs 13 and 14 contain earlier architecture and benchmark context. I am listing prior work as prior work, not as something created during this recording."
 
-"I create staging_deliverables and add input 1 and input 2. Input 1 keeps the original yml extension. Input 2 is a Markdown task note. These names match the submission conventions."
+"Artifact 1 is the baseline and candidate run log. Artifacts 2, 3, and 4 are the updated candidate workflows. Artifact 5 is the structured run comparison."
 
-"I add artifact 1 for baseline timing, artifact 2, 3, and 4 for candidate workflows, and artifact 5 for the structured benchmark comparison. I keep each original extension."
+"Final output 1 is the entire sanitized project. Final output 2 is the architecture decision document. Final output 3 is the selection map retained as candidate configuration."
 
-"I copy the complete project into final output 1. I exclude .git, node_modules, .DS_Store, and .env files. I do not rename source files inside the project."
+"I am copying the source project without .git, node_modules, .next caches, session folders, .DS_Store, or .env files. I am replacing only known example credentials and employer identifiers in the submission copy, not altering the original source inputs."
 
-"I promote only the copied Candidate B workflow into final output 1/.github/workflows/ci.yml. The original repository files remain unchanged."
+"I am creating the archive from the Deliverables folder itself, so the top-level path in the ZIP is Deliverables, not staging_deliverables/Deliverables."
 
-"I verify that the staging folder contains no copy of the Git metadata or dependency trees. I verify no session-state folder or accidental lockfile is present."
+"I am testing the ZIP with the archive integrity command, listing its contents, and checking that final output 1 includes the hidden .github folder, including the default workflow and candidate map."
 
-## 32:00-35:00 - Workflow syntax and archive verification
+## 38:00-40:00 — Review and epilogue
 
-"I parse all five workflow YAML files: input 1, Candidate A, Candidate B, Candidate C, and final output 1. I use a YAML parser rather than visually scanning only."
+Review the final archive contents on camera before speaking the entire epilogue. Do not open TaskRecorder until after finishing.
 
-"I also search for model: selective, unsupported fields, and known hardcoded secret values. The workflow YAML may look valid in a general parser but still contain a GitHub Actions expression typo."
+"I have checked the archive structure against the numbered list. The input files have their original extensions, the test folders are present, artifact 1 records the real measurements, and final output 1 contains the project and hidden GitHub workflow files."
 
-"I inspect the final workflow from the staging copy. It is Candidate B with the change mapper and full-suite fallback preserved."
+"My concrete decision is to keep the sequential workflow as the default for now. Candidate A's observed run took 236 seconds, Candidate B's observed run took 182 seconds, and the current baseline run took 164 seconds. Candidate C failed twice because the node_modules artifact did not preserve a working Next.js installation."
 
-"I create Deliverables.zip using the requested zip command. The command recursively includes staging_deliverables and excludes .DS_Store, .git directories, and .env files."
+"The Candidate C workflow now uses independent cached installs and installs Chromium in the E2E runner, but it still needs a passing run. None of the alternatives has five comparable runs, so I cannot claim the 20 percent improvement or zero-flake target."
 
-"After creating the ZIP, I run unzip -t. This is an integrity check, not a content review. It verifies that every local entry can be read."
+"This is a deliberate engineering result: the safest current choice is not to promote an unproven optimization. The data, failure cause, candidate workflow, and follow-up validation requirement are all in the deliverable."
 
-"I also list the archive entries and search for prohibited names. I verify that node_modules, .git, and environment files do not appear."
+"I have also checked that the final archive uses the correct root name, includes .github, omits dependency and environment files, and passes the ZIP integrity test. My next step is to upload this updated package and the corrected Metadata, then run AutoQC again after the new recording is uploaded."
 
-"I record the privacy replacements and verification result in Metadata.rtf and in the final package notes."
-
-"I prepare Expertise_and_judgment.txt with a 1-to-2-sentence explanation of domain experience and at least three judgment calls."
-
-## 35:00-38:00 - GitHub push and Mercor submission preparation
-
-"I open the terminal and check the active git remote. The original repository remote pointed to another account. I replace it with the ernestonkunzimana Test_Case_Mgt repository supplied in the task."
-
-"I set the repository-local Git identity to Ernesto Nkunzimana and the supplied email. I use a local identity rather than rewriting all historical commits."
-
-"I check gh authentication. The CLI must authenticate as ernestonkunzimana and have write access. If it is authenticated as another account, I do not push."
-
-"I verify the target repository with gh repo view. The target report should show the ernestonkunzimana account and write permission. Then I push the main branch."
-
-"I explain a judgment call: I preserve existing commit history instead of rewriting it and replacing other people's identity. The user asked to ensure the work belongs to the new account. Using the local author and target remote establishes ownership going forward without falsifying past history."
-
-"If GitHub credentials require browser approval, I complete device authorization on the ernestonkunzimana account. I do not enter a password into the terminal recording."
-
-"After push, I open the repository in Chrome and verify that the remote URL is correct, the main branch is current, and the workflow files are visible."
-
-"I do not include Deliverables.zip or staging_deliverables in source Git unless they are intentionally requested. The submission package remains a separate deliverable."
-
-## 38:00-40:00 - Epilogue
-
-"I have completed the repository packaging and submission preparation. I want to review the result against the goal before stopping."
-
-"The final deliverable contains input 1 and input 2, artifacts 1 through 5, and final output 1. All required names keep their original extensions and follow the Project Dawn structure."
-
-"The winning architecture is Candidate B: change-based test selection with a mapper, output flags, optional test jobs, build gating, and full-suite fallbacks. It is the strongest design for this repository, but the benchmark acceptance remains unverified until five consistent runs exist."
-
-"The baseline evidence is clear. The median is 177 seconds, and the required 20 percent improvement would need a median below approximately 142 seconds. I have not claimed a pass for a threshold that the recorded data does not prove."
-
-"The workflow YAML files passed parsing, the archive passed integrity validation, and sensitive values were replaced in the staged copy. The original working repository was not deleted or overwritten."
-
-"The remaining submission blocker is the recording. The earlier recording used TaskRecorder 2.4.4 and is not acceptable. A new uninterrupted recording must use TaskRecorder 2.5.0 or newer, show the task note and input at the start, maintain 1-second click pauses, keep narration continuous, and include a complete spoken epilogue."
-
-"I also need to upload the MP4, recording zip, Deliverables.zip, and Metadata.rtf, then run final AutoQC after all files are current."
-
-"I have now checked the final package, Git remote, identity, workflow syntax, and privacy replacements. I am ending the task with the final deliverable ready for review."
+"That concludes my review. I am finishing the reflection while recording. I will now bring TaskRecorder forward and stop only after this epilogue is complete."

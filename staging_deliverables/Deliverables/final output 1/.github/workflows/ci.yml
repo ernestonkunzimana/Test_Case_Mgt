@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  CI: "true"
+  NODE_OPTIONS: "--max-old-space-size=2048"
+  JWT_SECRET: ${{ secrets.CI_JWT_SECRET || 'ci-test-placeholder-secret-minimum-32-chars' }}
+  JIRA_VAULT_SECRET: ${{ secrets.CI_JIRA_VAULT_SECRET || 'ci-test-placeholder-vault-key-1234567890' }}
+
+jobs:
+  test:
+    name: Lint, test, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+         
+      - name: Runner facts
+        run: "{ echo '```text'; nproc; free -m; df -h /; node -v; npm -v; echo '```'; } | tee -a \"$GITHUB_STEP_SUMMARY\""
+
+      - name: Start resource sampling
+        run: |
+          nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
+  
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        timeout-minutes: 5
+        run: npm run lint:ci
+
+      - name: Type check
+        timeout-minutes: 5
+        env:
+          NEXT_PUBLIC_API_BASE: http://localhost:5000
+        run: npm run frontend:typecheck
+
+      - name: Unit tests
+        timeout-minutes: 8
+        env:
+          NODE_ENV: test
+        run: npm run test:unit
+
+      - name: Integration tests
+        timeout-minutes: 12
+        env:
+          NODE_ENV: test
+        run: npm run test:integration
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests
+        timeout-minutes: 15
+        env:
+          AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_EMAIL: "10000"
+          AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_IP: "10000"
+        run: npm run test:e2e
+
+      - name: Production build
+        timeout-minutes: 8
+        run: npm run build
+
+      - name: Publish resource and timing reports
+        if: always()
+        run: bash scripts/report-peaks.sh /tmp/res.csv | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,70 +1,70 @@
-name: CI Candidate C (Split Jobs + Artifacts)
+name: CI Candidate C (Independent Split Jobs)
 
 on:
   workflow_dispatch:
 
+permissions:
+  actions: read
+  contents: read
+
+env:
+  CI: "true"
+  NODE_OPTIONS: "--max-old-space-size=2048"
+  JWT_SECRET: ${{ secrets.CI_JWT_SECRET || 'ci-test-placeholder-secret-minimum-32-chars' }}
+  JIRA_VAULT_SECRET: ${{ secrets.CI_JIRA_VAULT_SECRET || 'ci-test-placeholder-vault-key-1234567890' }}
+
 jobs:
   unit:
-    name: Job 1 - Install, Static Checks & Unit
+    name: Static Checks and Unit Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        run: npm ci 
+        run: npm ci --prefer-offline --no-audit --no-fund
       - name: Lint & Typecheck
         run: |
           npm run lint:ci
           npm run frontend:typecheck
-
       - name: Unit tests
         run: npm run test:unit
 
-      - name: Upload node_modules artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: node-modules-bundle
-          path: node_modules
-          retention-days: 1
-
   integration:
-    name: Job 2 - Integration Tests
-    needs: unit
+    name: Integration Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Download node_modules artifact
-        uses: actions/download-artifact@v6
-        with:
-          name: node-modules-bundle
-          path: node_modules
-
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
       - name: Integration tests
         run: npm run test:integration
 
   e2e:
-    name: Job 3 - E2E Tests
-    needs: integration
+    name: Playwright E2E Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Download node_modules artifact
-        uses: actions/download-artifact@v6
-        with:
-          name: node-modules-bundle
-          path: node_modules
-
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
       - name: E2E tests
         timeout-minutes: 15
         env:
@@ -75,19 +75,17 @@ jobs:
 
   build:
     name: Job 4 - Production Build
-    needs: e2e
+    needs: [unit, integration, e2e]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Download node_modules artifact
-        uses: actions/download-artifact@v6
-        with:
-          name: node-modules-bundle
-          path: node_modules
-
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
       - name: Build
         run: npm run build

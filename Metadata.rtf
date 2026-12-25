@@ -1,26 +1,39 @@
 {\rtf1\ansi\deff0
 {\fonttbl{\f0 Calibri;}}
 \f0\fs22
-\b Task\b0\par
-Prepare a Project Dawn CI/CD architecture submission for the Test Case Management repository.\par
+\b Task scope for the new recording\b0\par
+Review the Test_Case_Mgt Node.js/MongoDB repository's existing CI workflow and three candidate workflows. Use recorded GitHub Actions results to identify reliability and performance risks, fix the Candidate C dependency-transfer failure, preserve the sequential workflow as default until repeated comparable runs justify a change, and prepare a clean, correctly named deliverables archive.\par
 \par
-\b Goal\b0\par
-Evaluate three GitHub Actions CI architectures, preserve test coverage, promote the strongest candidate to the default workflow, and package a clean final repository without recording or repository data.\par
+\b Starting inputs\b0\par
+input 1.json: package.json. Source: own earlier project work at https://github.com/ernestonkunzimana/Test_Case_Mgt.\par
+input 2.json: package-lock.json from the same repository.\par
+input 3.yml: original sequential .github/workflows/ci.yml from the same repository.\par
+input 4/: tests/unit/ from the same repository (32 test files; unit test runner has reported 203 test cases).\par
+input 5/: tests/integration/ from the same repository (15 test files).\par
+input 6/: tests/e2e/ from the same repository (13 Playwright spec files).\par
+input 7.md: README.md from the same repository.\par
+input 8.json: existing .github/test-selection-map.json from the same repository.\par
+input 9.js: existing .github/scripts/map-changes-to-tests.js from the same repository.\par
+input 10.yml: original Candidate A workflow from the same repository.\par
+input 11.yml: original Candidate B workflow from the same repository.\par
+input 12.yml: original Candidate C workflow from the same repository.\par
+input 13.md: existing CI_ARCHITECTURE.md from the same repository.\par
+input 14.md: existing docs/ci-measurements.md from the same repository.\par
 \par
-\b Input files\b0\par
-input 1.yml: Starting sequential workflow. Source: earlier repository work in .github/workflows/ci.yml.\par
-input 2.md: Pre-recording task notes and constraints. Source: Project Dawn approved task prompt.\par
+\b In-between artifacts\b0\par
+artifact 1.txt: baseline and candidate run IDs, durations, conclusions, and resource measurements where available.\par
+artifact 2.yml: Candidate A workflow with CI-only secret placeholders.\par
+artifact 3.yml: Candidate B workflow with CI-only secret placeholders.\par
+artifact 4.yml: revised Candidate C workflow using independent cached npm installs instead of transferring node_modules.\par
+artifact 5.json: structured baseline and candidate run comparison. The available candidate runs are individual observations, not five-run candidate benchmarks.\par
 \par
-\b Intermediate artifacts\b0\par
-artifact 1.txt: Baseline timing and failure data from runs-baseline.txt and docs/ci-measurements.md.\par
-artifact 2.yml: Candidate A parallel unit-test workflow.\par
-artifact 3.yml: Candidate B change-based selective workflow.\par
-artifact 4.yml: Candidate C split-job workflow.\par
-artifact 5.json: Structured benchmark comparison and selection rationale.\par
+\b Final outputs\b0\par
+final output 1/: complete sanitized project. The existing sequential workflow remains default because candidate evidence does not yet show a reliable performance improvement.\par
+final output 2.md: CI architecture report with measured evidence, limitations, and the promotion decision.\par
+final output 3.json: Candidate B path-selection map, retained as candidate configuration and not claimed as the production default.\par
 \par
-\b Final deliverable\b0\par
-final output 1: Complete sanitized project with Candidate B promoted to .github/workflows/ci.yml.\par
-\par
-\b Review notes\b0\par
-No .git, node_modules, .DS_Store, or .env* files were included. Hardcoded secrets and the employer-specific domain were replaced with placeholders or GitHub secret references. Candidate and final workflow YAML files passed YAML parsing. The ZIP passed archive integrity verification.\par
+\b Verification and limitations\b0\par
+Existing evidence includes a five-run baseline median of 177 seconds, one baseline run at 164 seconds, Candidate A at 236 seconds, and Candidate B at 182 seconds. Candidate C failed twice while transferring node_modules; its revised workflow still requires a fresh Actions run. No candidate has five comparable runs, so the 20 percent improvement and zero-flake targets are not claimed as met.\par
+The previous recording must be replaced, not edited: it used TaskRecorder 2.4.4, did not show all candidate work or packaging, and ended without an epilogue. Record again with TaskRecorder 2.5.0 or newer, show the actual starting inputs, narrate each action and reason, and verify the archive before finishing.\par
+The ZIP root folder is named Deliverables. Copy-only privacy cleanup replaces test credentials and the employer-specific host with safe placeholders. No real secrets or private contact data are included.\par
 }

@@ -1,8 +1,8 @@
-This task required several years of software engineering experience because it combined CI/CD architecture, selective test mapping, repository-wide validation, privacy review, and packaging without weakening coverage or introducing production secrets.
+This task required several years of CI/CD and application engineering experience because it involved weighing workflow speed against test coverage, diagnosing a cross-runner dependency failure, and evaluating incomplete benchmark evidence without overstating a winner.
 
 Judgment calls:
-1. Promoted Candidate B to the final workflow because change-based selection can reduce feedback latency while retaining explicit full-suite fallbacks for workflow, lockfile, and unmapped-path changes.
-2. Replaced hardcoded JWT, JIRA, MongoDB, and test secrets with placeholders or GitHub secret references instead of preserving credentials in the submission package.
-3. Sanitized the review documentation and employer-specific host to remove project-identifying information rather than merely excluding obvious environment files.
-4. Excluded .git, node_modules, .DS_Store, .env* files, and copied session state, keeping only source and benchmark deliverables.
-5. Used Candidate B only as the winning architecture; the baseline evidence does not claim a measured 20 percent improvement because the candidate benchmark had not been validated across five runs.
+1. Kept the sequential workflow as default: the available baseline run completed in 164 seconds, while Candidate A took 236 seconds and Candidate B took 182 seconds; one run per candidate is not enough to claim a stable winner.
+2. Removed Candidate C's node_modules artifact handoff after two E2E failures showed Next.js could not resolve an internal module. Independent lockfile installs avoid transferring a potentially corrupted dependency tree.
+3. Kept the Candidate B selection map as candidate configuration, not as the active default, because false-negative mapping risk and repeated-run performance remain unverified.
+4. Treated the 177-second five-run historical median separately from the single 164-second current baseline run, rather than mixing unlike samples to claim a 20% improvement.
+5. Replaced CI-only values and employer-specific host references in the submission copy, while preserving the original working project and its test behavior.

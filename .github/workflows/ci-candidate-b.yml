@@ -13,8 +13,8 @@ permissions:
 env:
   CI: "true"
   NODE_OPTIONS: "--max-old-space-size=2048"
-  JWT_SECRET: ci-test-secret-minimum-32-characters-long!!
-  JIRA_VAULT_SECRET: ci-jira-vault-secret-long-enough-for-tests-123
+  JWT_SECRET: ${{ secrets.CI_JWT_SECRET || 'ci-test-placeholder-secret-minimum-32-chars' }}
+  JIRA_VAULT_SECRET: ${{ secrets.CI_JIRA_VAULT_SECRET || 'ci-test-placeholder-vault-key-1234567890' }}
 
 jobs:
   analyze:

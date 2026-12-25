@@ -628,19 +628,20 @@ Full benchmark methodology, candidate designs, validation templates, and promoti
 ### 1. Workflow Restructuring
 - **Default sequential pipeline** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): Runs `Lint -> Type Check -> Unit Tests -> Integration Tests -> Playwright E2E -> Production Build` so fast static checks fail first before heavier database and browser stages.
 - **Three CI candidates** for benchmarking under identical runner conditions (A and C are manual-dispatch; B also runs on pushes and pull requests):
-  - **Candidate A** ([`.github/workflows/ci-candidate-a.yml`](.github/workflows/ci-candidate-a.yml)): 4-worker parallel unit tests with sequential integration/E2E on a shared `npm ci` cache.
-  - **Candidate B** ([`.github/workflows/ci-candidate-b.yml`](.github/workflows/ci-candidate-b.yml)): Selects affected test layers using [`.github/scripts/map-changes-to-tests.js`](.github/scripts/map-changes-to-tests.js) and [`.github/test-selection-map.json`](.github/test-selection-map.json), shares one dependency install, and runs lint/type-check/build only after tests pass.
-  - **Candidate C** ([`.github/workflows/ci-candidate-c.yml`](.github/workflows/ci-candidate-c.yml)): Runs unit checks first, then integration and Playwright E2E in parallel using a permission-preserving dependency archive, followed by a gated build.
+  - **Candidate A** ([`.github/workflows/ci-candidate-a.yml`](.github/workflows/ci-candidate-a.yml)): cached install and three-worker unit tests, followed by integration, E2E, and build.
+  - **Candidate B** ([`.github/workflows/ci-candidate-b.yml`](.github/workflows/ci-candidate-b.yml)): maps changed paths with [`.github/scripts/map-changes-to-tests.js`](.github/scripts/map-changes-to-tests.js) and [`.github/test-selection-map.json`](.github/test-selection-map.json), then runs selected test layers.
+  - **Candidate C** ([`.github/workflows/ci-candidate-c.yml`](.github/workflows/ci-candidate-c.yml)): runs static/unit, integration, and E2E jobs independently with cached clean installs; the build waits for all three.
 
 ### 2. Dependency Management Improvement
-- Root-lockfile npm caching via `actions/setup-node@v6` (`package-lock.json`) with `npm ci --no-audit --no-fund`.
+- Root-lockfile npm caching via `actions/setup-node@v6` (`package-lock.json`) with `npm ci --prefer-offline --no-audit --no-fund`.
 - Chromium-only Playwright installation (`npx playwright install --with-deps chromium`) to stay within GitHub Actions' 14 GB disk budget.
-- Candidate B skips unaffected test suites and shares one dependency archive; Candidate C runs integration and E2E concurrently using the dependency archive created by its unit job.
+- Candidate B can skip unaffected suites only when the path mapper proves the change is covered. Candidate C deliberately installs from the lockfile in each runner rather than transferring `node_modules`, which previously caused a Next.js module-resolution failure.
 
 ### 3. Execution Optimization
-- Parallel unit execution (`node --test --test-concurrency=4 --test-skip-pattern=live ./tests/unit/*.test.js`) in Candidate A.
+- Parallel unit execution (`npm run test:unit -- --maxWorkers=3 --logHeapUsage`) in Candidate A.
 - Selective layer skipping via [`.github/test-selection-map.json`](.github/test-selection-map.json) in Candidate B, with safe full-suite fallbacks on lockfile, workflow, or unmapped path edits.
 - CI uses `.github/scripts/sample-resources.sh`, `.github/scripts/report-peaks.sh`, and `.github/scripts/run-metrics.sh` for runner-resource and run-timing reports. The manually dispatched [`prime-cache.yml`](.github/workflows/prime-cache.yml) is not part of benchmark measurements.
+- The available single-run comparisons do not meet the 20% reduction target. The sequential workflow remains the default until each candidate has at least five comparable runs and passes reliability checks; see [CI_ARCHITECTURE.md](CI_ARCHITECTURE.md).
 
 ### 4. Local Development Guidance
 - **No local MongoDB required for tests:** `tests/integration/` and `tests/e2e/` automatically start an embedded `mongodb-memory-server`.
@@ -649,63 +650,3 @@ Full benchmark methodology, candidate designs, validation templates, and promoti
   - `cd frontendnext && npx next typegen && npx tsc --noEmit`
   - `npm run test:unit`
 - **Full local verification:** `npm run test:unit && npm run test:integration && npm run test:e2e`, then `npm run build`.
-
-
-Todo
-------
-1.read the mercor dashboard
-implement missed files
-2.push to github
-3.read the answer and create necessary files
-
-
-- 200 unit test 50 integration 20 playwright file
--.yml
-package.json
-
-do to:
-running tests in parallel with shared dependency installation
-running only tests affected by code changes 
-splitting tests across separate jobs that pass artifact between them
-then choose the best approach using measured evidence:
--total execution time
--runner resource usage(disk and memory)
--test reliability(flake rate)
-
-
-what to do in video 
-----------------------
-I will begin my Task soon,
-
-1.run test 5 times in clean runners capture per -stage
--timing
--peak memory 
--disk usage 
-- flake rate
-2. design three candidate design
-- parallel unit test 4workers, sequential integration and e2e shared npm ci with cache
-- path based selective execution- changed files map to test layers via dependency graph, skip unaffected layer
--test splitting job 1: install plus unit test produce artifact job2: download artifact plus integration test produce artifact job3 download artifact plus e2e tests
-
-3. candidate validation:-run each candidate  5 times under identical condition and measure statistic mention above
-Selection and Implementation — Compare candidates against criteria (at least 20% time reduction, zero flakes, resource limits, under 3 minutes feedback latency). Implement the winner as the new default workflow. Update README with new CI architecture documentation and local development guidance.
-
--workflow restructuring
--dependency management improvement
-- execution optimization 
-readme
-
-file
--package.json with the 150 dependancy
--package-lock.json
--.github/workflows/ci.yml
--tests/unit
--tests/integration
--tests/e2e
--readme
-
-out put:
-- CI_ARCHITECTURE.md — documentation: baseline measurements, candidate designs, validation results, selection rationale, local development guidance
-
-- .github/test-selection-map.json — Candidate B dependency graph mapping changed paths to test layers
-- docs/ci-measurements.md — scratch tables for raw benchmark results
