@@ -1,0 +1,26 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0 Calibri;}}
+\f0\fs22
+\b Task\b0\par
+Prepare a Project Dawn CI/CD architecture submission for the Test Case Management repository.\par
+\par
+\b Goal\b0\par
+Evaluate three GitHub Actions CI architectures, preserve test coverage, promote the strongest candidate to the default workflow, and package a clean final repository without recording or repository data.\par
+\par
+\b Input files\b0\par
+input 1.yml: Starting sequential workflow. Source: earlier repository work in .github/workflows/ci.yml.\par
+input 2.md: Pre-recording task notes and constraints. Source: Project Dawn approved task prompt.\par
+\par
+\b Intermediate artifacts\b0\par
+artifact 1.txt: Baseline timing and failure data from runs-baseline.txt and docs/ci-measurements.md.\par
+artifact 2.yml: Candidate A parallel unit-test workflow.\par
+artifact 3.yml: Candidate B change-based selective workflow.\par
+artifact 4.yml: Candidate C split-job workflow.\par
+artifact 5.json: Structured benchmark comparison and selection rationale.\par
+\par
+\b Final deliverable\b0\par
+final output 1: Complete sanitized project with Candidate B promoted to .github/workflows/ci.yml.\par
+\par
+\b Review notes\b0\par
+No .git, node_modules, .DS_Store, or .env* files were included. Hardcoded secrets and the employer-specific domain were replaced with placeholders or GitHub secret references. Candidate and final workflow YAML files passed YAML parsing. The ZIP passed archive integrity verification.\par
+}

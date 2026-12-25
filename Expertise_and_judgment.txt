@@ -1,0 +1,8 @@
+This task required several years of software engineering experience because it combined CI/CD architecture, selective test mapping, repository-wide validation, privacy review, and packaging without weakening coverage or introducing production secrets.
+
+Judgment calls:
+1. Promoted Candidate B to the final workflow because change-based selection can reduce feedback latency while retaining explicit full-suite fallbacks for workflow, lockfile, and unmapped-path changes.
+2. Replaced hardcoded JWT, JIRA, MongoDB, and test secrets with placeholders or GitHub secret references instead of preserving credentials in the submission package.
+3. Sanitized the review documentation and employer-specific host to remove project-identifying information rather than merely excluding obvious environment files.
+4. Excluded .git, node_modules, .DS_Store, .env* files, and copied session state, keeping only source and benchmark deliverables.
+5. Used Candidate B only as the winning architecture; the baseline evidence does not claim a measured 20 percent improvement because the candidate benchmark had not been validated across five runs.
